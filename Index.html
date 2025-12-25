@@ -1,0 +1,176 @@
+<!DOCTYPE html>
+<html lang="ur">
+<head>
+<meta charset="UTF-8">
+<title>Unibook | Al-Qasmi Foundation</title>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+
+<script src="https://www.gstatic.com/firebasejs/9.23.0/firebase-app-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/9.23.0/firebase-auth-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/9.23.0/firebase-firestore-compat.js"></script>
+
+<style>
+body{margin:0;font-family:Arial;background:#f2f2f2}
+header{background:#0a66c2;color:#fff;padding:12px;text-align:center}
+nav button{width:24%;padding:10px;border:none;background:#eee}
+.active{background:#0a66c2;color:#fff}
+.box{padding:12px}
+.card{background:#fff;padding:12px;margin-bottom:10px;border-radius:8px}
+input,textarea,select,button{width:100%;padding:10px;margin:5px 0}
+button{background:#0a66c2;color:#fff;border:none;border-radius:6px}
+.small{font-size:12px;color:#555}
+.hidden{display:none}
+.post{border-bottom:1px solid #ddd;padding:6px}
+.like{color:#0a66c2;font-size:12px}
+</style>
+</head>
+
+<body>
+
+<header>
+<b>Unibook App</b><br>
+<span class="small">With Al-Qasmi Foundation</span>
+</header>
+
+<div class="box" id="authBox">
+<div class="card">
+<h3>Login / Signup</h3>
+<input id="email" placeholder="Email">
+<input id="password" type="password" placeholder="Password">
+<button onclick="signup()">Signup</button>
+<button onclick="login()">Login</button>
+<p id="msg"></p>
+</div>
+</div>
+
+<div id="appBox" class="hidden">
+
+<nav>
+<button onclick="showTab('home')" class="active">Home</button>
+<button onclick="showTab('market')">Market</button>
+<button onclick="showTab('earn')">Earning</button>
+<button onclick="showTab('more')">More</button>
+</nav>
+
+<!-- HOME -->
+<div id="home" class="box">
+<div class="card">
+<textarea id="postText" placeholder="Post something..."></textarea>
+<button onclick="addPost()">Post</button>
+</div>
+<div id="posts" class="card"></div>
+</div>
+
+<!-- MARKET -->
+<div id="market" class="box hidden">
+<div class="card">
+<h3>Market Plus</h3>
+<p>Sell / Promote Products (Demo)</p>
+<p class="small">Admin commission 70% | User 30%</p>
+<button>Post Product (Coming)</button>
+</div>
+</div>
+
+<!-- EARNING -->
+<div id="earn" class="box hidden">
+<div class="card">
+<h3>Your Earnings</h3>
+<p>Balance: <b>PKR 0</b></p>
+<p class="small">Only subscribed users can earn</p>
+<button onclick="alert('Subscription required')">Withdraw</button>
+</div>
+
+<div class="card">
+<h4>Subscription</h4>
+<p>Monthly Access Required</p>
+<p>Easypaisa: 03440694075</p>
+<p>JazzCash: 03092458632</p>
+</div>
+</div>
+
+<!-- MORE -->
+<div id="more" class="box hidden">
+
+<div class="card">
+<h3>AI Teacher</h3>
+<select>
+<option>Male Teacher</option>
+<option>Female Teacher</option>
+</select>
+<button>Start Class</button>
+</div>
+
+<div class="card">
+<h3>Courses & Admission</h3>
+<p>With Al-Qasmi Foundation</p>
+<button>Apply Admission</button>
+<button>Get Certificate</button>
+</div>
+
+<div class="card">
+<h3>Donation</h3>
+<p>Easypaisa: 03440694075</p>
+<p>JazzCash: 03092458632</p>
+</div>
+
+<div class="card">
+<button onclick="logout()">Logout</button>
+</div>
+
+</div>
+</div>
+
+<script>
+firebase.initializeApp({
+ apiKey: "AIzaSyAJgyp_Xb9_0bdHDHXyfGx1yRueaHR412g",
+ authDomain: "unibook-social.firebaseapp.com",
+ projectId: "unibook-social"
+});
+
+const auth=firebase.auth();
+const db=firebase.firestore();
+
+auth.onAuthStateChanged(u=>{
+ authBox.style.display=u?'none':'block';
+ appBox.classList.toggle('hidden',!u);
+ if(u)loadPosts();
+});
+
+function signup(){
+ auth.createUserWithEmailAndPassword(email.value,password.value)
+ .catch(e=>msg.innerText=e.message);
+}
+function login(){
+ auth.signInWithEmailAndPassword(email.value,password.value)
+ .catch(e=>msg.innerText=e.message);
+}
+function logout(){auth.signOut();}
+
+function addPost(){
+ if(!postText.value)return;
+ db.collection("posts").add({text:postText.value,time:Date.now()});
+ postText.value="";
+}
+
+function loadPosts(){
+ db.collection("posts").orderBy("time","desc")
+ .onSnapshot(s=>{
+ posts.innerHTML="";
+ s.forEach(d=>{
+  posts.innerHTML+=`<div class="post">${d.data().text}<br><span class="like">❤ Like</span></div>`;
+ });
+});
+}
+
+function showTab(t){
+ ['home','market','earn','more'].forEach(id=>{
+ document.getElementById(id).classList.add('hidden');
+ });
+ document.getElementById(t).classList.remove('hidden');
+ document.querySelectorAll('nav button').forEach(b=>b.classList.remove('active'));
+ event.target.classList.add('active');
+}
+</script>
+
+</body>
+</html>
